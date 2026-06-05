@@ -1,0 +1,74 @@
+asyncapi: 3.0.0
+info:
+  title: Sipios Coworker HR API
+  version: 1.0.0
+  description: "This service is in charge of publising into the HR Information System all new Sipionaute info"
+channels:
+  coworkerCreation:
+    title: Coworker Creation Channel
+    summary: Channel to receive all info for each new Sipionaute
+    address: "theodo.fintech.coworker.creation.events.v1"
+    messages:
+      coworkerMessage:
+        $ref: "#/components/messages/coworkerCreation"
+operations:
+  processNewCoworker:
+    action: receive
+    channel:
+      $ref: "#/channels/coworkerCreation"
+    messages:
+      - $ref: "#/channels/coworkerCreation/messages/coworkerMessage"
+
+
+components:
+  messages:
+    coworkerCreation:
+      name: coworker-creation-event
+      title: Coworker Creation Event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Coworker'
+      examples:
+        - name: Arnaud
+          payload:
+            firstName: Arnaud
+            lastName: Mary
+            email: arnaud.mary@theodo.com
+            age: 39
+        - name: Woody
+          payload:
+            firstName: Woody
+            lastName: Rousseau
+            email: woody.rousseau@theodo.com
+            age: 35
+        - name: Random
+          payload: |- 
+            {
+              "firstName": "{{ randomValue(James, Jean, John, Jerry) }}"
+              "lastName": "{{ randomValue(Bond, Truc, Machin, Kerry, Split) }}"
+              "email": "firstName".lastName@theodo.com"
+              "age": {{ randomInt(22,55) }}
+            }
+
+  schemas:
+    Coworker:
+      type: object
+      properties:
+        firstName:
+          type: string
+          description: First name of the Sipionaute
+        lastName:
+          type: string
+          description: Last name of the Sipionaute
+        email:
+          type: string
+          format: email
+          description: Email of the Sipionaute
+        age:
+          type: number
+          description: Age of the Sipionaute
+      required:
+        - firstName
+        - lastName
+        - email
+        - age
